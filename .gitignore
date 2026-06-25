@@ -1,0 +1,31 @@
+# Dependencies
+node_modules
+dist
+.npm
+
+# Environment
+.env
+.env.production
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Docker
+.docker
+
+# Security (CRITICAL: Never upload these to GitHub)
+nginx/certs/*.crt
+nginx/certs/*.key
+vault_data/
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db

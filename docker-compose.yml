@@ -1,0 +1,74 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: ketaol-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: ketaol_user
+      POSTGRES_PASSWORD: ketaol_password
+      POSTGRES_DB: ketaol_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: ketaol-pgadmin
+    restart: always
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@ketaol.com
+      PGADMIN_DEFAULT_PASSWORD: admin_password
+    ports:
+      - "5050:80"
+
+  redis:
+    image: redis:7-alpine
+    container_name: ketaol-redis
+    restart: always
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  vault:
+    image: hashicorp/vault:1.13
+    container_name: ketaol-vault
+    restart: always
+    ports:
+      - "8200:8200"
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: "ketaol_root_token"
+      VAULT_ADDR: "http://127.0.0.1:8200"
+    cap_add:
+      - IPC_LOCK
+
+  nginx:
+    image: nginx:alpine
+    container_name: ketaol-nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+
+  app:
+    build: .
+    container_name: ketaol-app
+    restart: always
+    environment:
+      - NODE_ENV=production
+    depends_on:
+      - postgres
+      - redis
+      - vault
+
+volumes:
+  postgres_data:
+  redis_data:
